@@ -1,6 +1,6 @@
 # HomeHub CMS – Funktionsspezifikation Content und Editor
 
-Geltungsstand: Release 1.2.0 (`1.2.0-20261127`). Architekturgrundsätze: [ARCHITECTURE.md](ARCHITECTURE.md). Rollen, Administration und gemeinsame UI: [SPEC-ADMIN.md](SPEC-ADMIN.md).
+Geltungsstand: Release 1.3.0 (29.11.2026); Anwendungsversion 1.3.0-20261129; Betreiberfreigabe erteilt. Architekturgrundsätze: [ARCHITECTURE.md](ARCHITECTURE.md). Rollen, Administration und gemeinsame UI: [SPEC-ADMIN.md](SPEC-ADMIN.md).
 
 ## Allgemeines
 
@@ -24,7 +24,15 @@ Titel/Beschreibung stehen zusätzlich als lesbarer Markdown-Vorspann; Renderer u
 
 ### DOC-0003 – Markdown-Rendering
 
-Markdown mit Tabellen, Codeblöcken, Syntax-Highlighting (Prism), Ausrichtungsblöcken `::: left|center|right|justify`; HTML-Eingabe wird im Wiki- und Preview-Renderer entfernt, unsichere Links deaktiviert. Bilder proportional innerhalb der Inhaltsbreite, kein Upscaling.
+Markdown mit Tabellen, durchgestrichenem Text (`~~Text~~`, GFM), Aufgabenlisten (`- [ ]`, `- [x]`, GFM; nicht interaktive Checkboxen in Ansicht und Vorschau, sichtbare Zustände in PDF/ODT; Checkbox ersetzt den Aufzählungspunkt; gemeinsame Einrückung und bündiger, hängender Textbeginn für ungeordnete, nummerierte und Aufgabenlisten; Checkbox im Markierungsbereich, einheitliche Abstände auch in PDF/ODT), Codeblöcken, Syntax-Highlighting (Prism), Ausrichtungsblöcken `::: left|center|right|justify`; HTML-Eingabe wird im Wiki- und Preview-Renderer entfernt, unsichere Links deaktiviert. Bilder proportional innerhalb der Inhaltsbreite, kein Upscaling.
+
+### DOC-0003a – Blockquotes und Alerts
+
+Normale Blockquotes (`>`) mit grauer linker Linie, ohne Icon oder Titel. GitHub-kompatible Alerts mit alleinstehendem Marker `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]` in der ersten Zeile eines Blockquotes auf oberster Ebene; deutscher Titel (Hinweis, Tipp, Wichtig, Warnung, Achtung) und festes Symbol, farbige linke Linie (blau, grün, violett, gelb, rot). Alle sechs Varianten sind links und rechts gleichmässig eingerückt (1,5 em, mobil reduziert; ODT ca. 0,58 cm). Kein Hintergrund, kein umlaufender Rahmen, keine erzwungene Kursivschrift. Markdown-Inhalte bleiben erhalten; unbekannte Marker, Codeblöcke und verschachtelte Quotes bleiben unverändert. Light/Dark, mobile Ansicht, Vorschau und PDF/ODT berücksichtigen; ODT mit nativen Absatzstilen; identische Font-Awesome-Symbole in Ansicht, Vorschau, PDF und ODT. Keine neue Toolbar-Funktion, keine Konfiguration, keine Migration oder neue Abhängigkeit. Referenz: [GitHub Alerts](https://docs.github.com/de/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts).
+
+### DOC-0004 – Code kopieren
+
+Codeblöcke bieten eine Kopieraktion für reinen Code inklusive Leerzeichen und Zeilenumbrüchen. HTTPS und HTTP werden soweit vom Browser unterstützt berücksichtigt; Rückmeldung über Erfolg oder Fehler.
 
 ## Navigation
 
@@ -118,11 +126,11 @@ Einzelseiten- und Kapitelexport PDF/ODT/ZIP für angemeldete Benutzer; Gäste nu
 
 ### EXPORT-0002 – Bedienung
 
-Gäste sehen nur PDF, angemeldete Benutzer nur «Kapitelstruktur exportieren». Dialog «Seite oder Kapitel exportieren»: Format zuerst (PDF Standard, ODT, ZIP), danach Umfang (Standard «Nur diese Seite»), danach Dokumentoptionen nur bei Kapitelumfang und PDF/ODT (Deckblatt, Inhaltsverzeichnis, Nummerierung). Ausgeblendete Optionen deaktiviert; beim erneuten Öffnen Standardwerte. Nur Abbrechen und Exportieren als Aktionsbuttons. Dialog schliesst bei gültigem nativem Exportstart; Browser meldet Downloadabschluss nicht, serverseitige Fehler bleiben in nativer Antwort sichtbar.
+Gäste sehen nur PDF, angemeldete Benutzer nur «Kapitelstruktur exportieren». Dialog «Seite oder Kapitel exportieren»: Format zuerst (PDF Standard, ODT, ZIP) als HomeHub-konforme Auswahl mit Tastaturbedienung, danach Umfang (Standard «Nur diese Seite»), danach Dokumentoptionen nur bei Kapitelumfang und PDF/ODT (Deckblatt, Inhaltsverzeichnis, Nummerierung). Ausgeblendete Optionen deaktiviert; beim erneuten Öffnen Standardwerte. Nur Abbrechen und Exportieren als Aktionsbuttons. Dialog schliesst bei gültigem nativem Exportstart; Browser meldet Downloadabschluss nicht, serverseitige Fehler bleiben in nativer Antwort sichtbar.
 
 ### EXPORT-0003 – PDF und ODT
 
-Einzelseiten-PDF/ODT verwenden Einzelseitenformatierung; Kapiteloptionen nur für Kapitel-PDF/ODT. Pandoc/WeasyPrint, ODT-Referenzvorlage `docs/templates/reference.odt` und editierbarer ODT-Index. PDF-Bilder innerhalb Seitenbreite; ODT-Bildrahmen proportional auf nutzbare Standard-Seitenbreite (Ränder abgezogen), konservativer Fallback 16 cm; kein Upscaling. ODT-Tabellen: Pandoc-Zellstile mit feinen grauen Rahmen (0,5 pt, #C5CCD0) und vollflächigem blaugrauem Tabellenkopf (#E8EEF1), Einzel- und Kapitelexport.
+Einzelseiten-PDF/ODT verwenden Einzelseitenformatierung; Kapiteloptionen nur für Kapitel-PDF/ODT. Pandoc/WeasyPrint, ODT-Referenzvorlage `docs/templates/reference.odt` und editierbarer ODT-Index. PDF-Bilder innerhalb Seitenbreite; ODT-Bildrahmen proportional auf nutzbare Standard-Seitenbreite (Ränder abgezogen), konservativer Fallback 16 cm; kein Upscaling. ODT-Tabellen: Pandoc-Zellstile mit feinen grauen Rahmen (0,5 pt, #C5CCD0) und vollflächigem blaugrauem Tabellenkopf (#E8EEF1), Einzel- und Kapitelexport. ODT übernimmt die vier Textausrichtungen und durchgestrichenen Text als native Formatierung. Codeblöcke: Liberation Mono 9 pt, 150 % Zeilenabstand, 9 pt Innenabstand, keine zusätzlichen Abstände zwischen Codezeilen; Syntaxfarben und bewusste Leerzeilen erhalten. Abstand nach Tabellen und Codeblöcken einheitlich 9 pt.
 
 ### EXPORT-0004 – ZIP
 

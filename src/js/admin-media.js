@@ -99,6 +99,9 @@
     const count = selected().length;
     document.getElementById('media-count').textContent = `${count} ausgewählt`;
     move.disabled = remove.disabled = count === 0;
+    document.getElementById('media-clear').disabled = count === 0;
+    document.getElementById('media-select-all').disabled = !cards.some(c => !c.hidden);
+    document.getElementById('media-count').textContent = count ? `${count} ausgewählt` : `${cards.filter(c=>!c.hidden).length} ${cards.filter(c=>!c.hidden).length === 1 ? 'Datei' : 'Dateien'}`;
     checks.forEach(c => c.closest('.media-card').classList.toggle('selected', c.checked));
   };
   checks.forEach(c => c.addEventListener('change', sync));
@@ -116,17 +119,65 @@
   const populate = () => {
     form.elements.selection.value = JSON.stringify(selected().map(c => c.value));
   };
-  const radios = [...form.querySelectorAll('[name="target_folder"]')];
+  const target = form.elements.target_folder;
   const submit = document.getElementById('media-move-submit');
   const preview = document.getElementById('media-target-preview');
+  const breadcrumb = form.querySelector('[data-media-target-breadcrumb]');
+  const list = form.querySelector('[data-media-target-list]');
+  const children = new Map();
+  for (const option of target.options) {
+    const path = option.value;
+    if (!path) continue;
+    const parent = path.split('/').slice(0, -1).join('/');
+    if (!children.has(parent)) children.set(parent, []);
+    children.get(parent).push(path);
+  }
   const updateTarget = () => {
-    const target = radios.find(r => r.checked);
-    submit.disabled = !target || target.value === form.elements.folder.value;
-    preview.textContent = target ? `Ziel: ${target.value || 'Hauptordner'}` + (submit.disabled ? ' (aktueller Ordner)' : '') : 'Bitte Zielordner auswählen.';
+    submit.disabled = target.selectedIndex < 0 || target.value === form.elements.folder.value || !selected().length;
+    preview.textContent = `Zielpfad: ${target.value || 'Hauptordner'}`;
   };
-  radios.forEach(r => r.addEventListener('change', updateTarget));
+  const icon = classes => {
+    const node = document.createElement('span');
+    node.className = classes; node.setAttribute('aria-hidden', 'true');
+    return node;
+  };
+  const folderButton = (label, path, classes, symbol, trailing = false) => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = classes;
+    if (symbol) button.append(icon(symbol));
+    const text = document.createElement('span'); text.textContent = label; button.append(text);
+    if (trailing) button.append(icon('hub-folder-chevron'));
+    button.addEventListener('click', () => {
+      target.value = path; renderFolders(); breadcrumb.lastElementChild?.focus();
+    });
+    return button;
+  };
+  const renderFolders = () => {
+    const path = target.value;
+    const parts = path ? path.split('/') : [];
+    breadcrumb.replaceChildren(folderButton('Hauptordner', '', 'hub-folder-crumb', 'fa-solid fa-house'));
+    parts.forEach((part, index) => breadcrumb.append(icon('hub-folder-chevron'), folderButton(part, parts.slice(0, index + 1).join('/'), 'hub-folder-crumb')));
+    breadcrumb.lastElementChild.setAttribute('aria-current', 'location');
+    list.replaceChildren();
+    if (path) list.append(folderButton('Eine Ebene höher', parts.slice(0, -1).join('/'), 'hub-folder-row hub-folder-parent', 'fa-solid fa-arrow-turn-up'));
+    for (const child of children.get(path) || []) list.append(folderButton(child.split('/').pop(), child, 'hub-folder-row', 'hub-nav-icon hub-nav-folder-icon', true));
+    if (!children.get(path)?.length) {
+      const empty = document.createElement('p'); empty.className = 'hub-folder-empty'; empty.textContent = 'Keine Unterordner'; list.append(empty);
+    }
+    list.scrollTop = 0; updateTarget();
+  };
   document.querySelectorAll('[data-open-media]').forEach(button => button.addEventListener('click', () => {
     const dialog = document.getElementById(button.dataset.openMedia);
+    if (['folder-dialog', 'folder-rename-dialog', 'folder-delete-dialog'].includes(dialog.id)) {
+      const path = form.elements.folder.value;
+      if (!path && dialog.id !== 'folder-dialog') return;
+      const fields = dialog.querySelector('form').elements;
+      if (dialog.id === 'folder-dialog') { fields.folder.value = path; fields.folder_name.value = ''; }
+      else { fields.source_folder.value = path; if (fields.folder_name) fields.folder_name.value = path.split('/').pop(); }
+      dialog.querySelector('[data-folder-current]').textContent = path || 'Hauptordner';
+    }
+    const menu = button.closest('.media-context');
+    if (menu) menu.open = false;
     if (dialog.id === 'rename-dialog') {
       const renameForm = dialog.querySelector('form');
       renameForm.elements.file.value = button.dataset.mediaPath;
@@ -136,7 +187,7 @@
     if (dialog.id === 'move-dialog') {
       if (!selected().length) return;
       populate(); form.elements.operation.value = 'move';
-      radios.forEach(r => { r.checked = r.value === form.elements.folder.value; }); updateTarget();
+      target.value = form.elements.folder.value; renderFolders();
     }
     dialog.showModal();
   }));
@@ -151,7 +202,39 @@
     HTMLFormElement.prototype.submit.call(form);
   });
   form.addEventListener('submit', e => {
-    if (!selected().length || submit.disabled) e.preventDefault();
+    updateTarget();
+    if (submit.disabled) e.preventDefault();
+    else populate();
+  });
+  const grid = document.getElementById('media-manager-grid');
+  const setView = mode => {
+    grid.classList.toggle('media-list', mode === 'list');
+    document.getElementById('media-grid-view').setAttribute('aria-pressed', String(mode !== 'list'));
+    document.getElementById('media-list-view').setAttribute('aria-pressed', String(mode === 'list'));
+    try { localStorage.setItem('homehub-media-view', mode); } catch {}
+  };
+  let mode = 'grid'; try { mode = localStorage.getItem('homehub-media-view') || 'grid'; } catch {}
+  setView(mode);
+  document.getElementById('media-grid-view').addEventListener('click', () => setView('grid'));
+  document.getElementById('media-list-view').addEventListener('click', () => setView('list'));
+  document.querySelectorAll('[data-single-media]').forEach(b => b.addEventListener('click', () => {
+    checks.forEach(c => c.checked = c.closest('.media-card') === b.closest('.media-card'));
+    sync(); (b.dataset.singleMedia === 'move' ? move : remove).click();
+  }));
+  document.querySelectorAll('.media-context').forEach(menu => menu.addEventListener('toggle', () => {
+    if (menu.open) document.querySelectorAll('.media-context[open]').forEach(other => { if (other !== menu) other.open = false; });
+  }));
+  document.addEventListener('click', e => document.querySelectorAll('.media-context[open]').forEach(menu => { if (!menu.contains(e.target)) menu.open = false; }));
+  document.querySelectorAll('.folder-toggle').forEach(button => button.addEventListener('click', () => {
+    const children = button.closest('.media-folder-row').nextElementSibling;
+    const expanded = button.getAttribute('aria-expanded') === 'true';
+    children.hidden = expanded;
+    button.setAttribute('aria-expanded', String(!expanded));
+    button.querySelector('i').className = 'fa-solid fa-chevron-' + (expanded ? 'right' : 'down');
+    button.closest('.media-folder-row').querySelector('a i').className = 'fa-regular fa-folder' + (expanded ? '' : '-open');
+  }));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.media-context[open]').forEach(menu => { menu.open = false; menu.querySelector('summary').focus(); });
   });
   sync();
 })();

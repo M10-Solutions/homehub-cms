@@ -261,7 +261,7 @@ function e(string $value): string
     <title><?= e($pageTitle) ?> · <?= e($config['name']) ?></title>
     <link rel="stylesheet" href="/css/text-alignment.css?v=1">
     <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css?v=6.7.2">
-    <link rel="stylesheet" href="/css/app.css?v=4-clean&amp;theme=1">
+    <link rel="stylesheet" href="/css/app.css?v=13-list-alignment&amp;theme=1">
     <link rel="stylesheet" href="/css/labels.css?v=1&amp;theme=1">
     <link rel="stylesheet" href="/css/layout.css?v=3-clean&amp;theme=1"><link rel="stylesheet" href="/css/navigation.css?v=5-folder-browser&amp;theme=1">
     <link rel="stylesheet" href="/css/code-blocks.css?v=1">
@@ -276,17 +276,17 @@ function e(string $value): string
     <link rel="stylesheet" href="/css/wiki-navigation-ux.css?v=3&amp;theme=1">
     <link rel="stylesheet" href="/css/sidebar-account.css?v=3&amp;theme=1">
     <link rel="stylesheet" href="/css/page-protection.css?v=1&amp;theme=1">
-    <link rel="stylesheet" href="/css/chapter-export.css?v=3&amp;theme=1">
+    <link rel="stylesheet" href="/css/chapter-export.css?v=4&amp;theme=1">
 <link rel="stylesheet" href="/css/fontawesome-ui.css?v=2">
     <script src="/js/prism-homehub.min.js?v=1.30.0" defer></script>
-    <script src="/js/code-blocks.js?v=1" defer></script>
+    <script src="/js/code-blocks.js?v=2" defer></script>
     <script src="/js/markdown-toolbar.js?v=3" defer></script>
     <script src="/js/inline-editor.js?v=10" defer></script>
     <?php if ($inlineAllowed): ?><script src="/js/page-picker.js?v=4" defer></script><?php endif; ?>
     <script src="/js/login-modal.js?v=1" defer></script>
     <script src="/js/page-actions.js?v=12-move-clean" defer></script>
     <script src="/js/wiki-navigation-ux.js?v=4" defer></script>
-    <script src="/js/chapter-export.js?v=3" defer></script>
+    <script src="/js/chapter-export.js?v=4" defer></script>
 <link rel="stylesheet" href="/css/dialog-header.css?v=1">
 <link rel="stylesheet" href="/css/admin-buttons.css?v=4-clean&amp;theme=1">
 <link rel="stylesheet" href="/css/wiki-search.css?v=1">

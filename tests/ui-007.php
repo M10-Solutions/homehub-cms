@@ -13,4 +13,10 @@ foreach (['Medienverwaltung','Benutzerverwaltung','sidebar-account-view.php'] as
     if (!str_contains($admin,$token)) throw new RuntimeException('Missing admin navigation: '.$token);
 }
 if (!str_contains(file_get_contents($root.'index.php'),'id="hub-nav-toggle"')) throw new RuntimeException('Wiki navigation toggle missing');
+$start = strpos($admin, '<div class="admin-page-heading"><h1>Administration</h1>');
+if ($start === false) throw new RuntimeException('Admin landing heading missing');
+$end = strpos($admin, '<?php endif; ?>', $start);
+if ($end === false) throw new RuntimeException('Admin landing end missing');
+$landing = substr($admin, $start, $end - $start);
+if (!str_contains($landing, 'admin-page-description') || !str_contains($landing, 'href="/"') || str_contains($landing, 'admin-nav-link') || str_contains($landing, 'admin-nav-section') || str_contains($landing, '/admin.php?')) throw new RuntimeException('Admin landing must contain heading and description without duplicate navigation');
 echo "UI-007 admin navigation checks passed\n";

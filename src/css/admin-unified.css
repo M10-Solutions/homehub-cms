@@ -19,3 +19,11 @@
 .admin-top.hub-header{line-height:normal;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .admin-top .hub-header-actions form{margin:0}
 @media(max-width:520px){.admin-top.hub-header .hub-breadcrumbs{display:none}.admin-top .hub-header-actions .admin-btn{padding:7px 8px;white-space:nowrap;font-size:12px}.admin-top .hub-brand{flex:1 1 auto}.admin-top .hub-brand-copy strong{overflow-wrap:anywhere}}
+
+/* ADMIN-0007: responsive, non-interactive inventory cards. */
+.admin-statistics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-bottom:24px}
+.admin-stat-card{min-width:0;padding:20px;border:1px solid var(--theme-line,#e7ebf2);border-radius:8px;background:var(--theme-surface,#fff);color:var(--theme-text,#243149)}
+.admin-stat-card h2{margin:0 0 12px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px}
+.admin-stat-card h2 i{color:var(--theme-accent,#4263eb)}
+.admin-stat-card strong{display:block;font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}
+.admin-stat-card p{margin:8px 0 0;font-size:14px;color:var(--theme-muted,#596579);overflow-wrap:anywhere}

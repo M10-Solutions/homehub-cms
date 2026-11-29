@@ -11,7 +11,7 @@ foreach(['index.php','admin.php','admin-users-view.php','media-picker-view.php']
   ++$count;
  }
 }
-if($count!==12) throw new RuntimeException('Unexpected dialog count');
+if($count!==14) throw new RuntimeException('Unexpected dialog count');
 foreach(['index.php','admin.php'] as $file) if(!str_contains(file_get_contents($root.$file),'dialog-header.css?v=1')) throw new RuntimeException('Missing stylesheet');
 if(!str_contains(file_get_contents($root.'js/page-picker.js'),'hh-page-picker-head hub-dialog-header')) throw new RuntimeException('Picker header missing');
 if(!str_contains(file_get_contents($root.'css/dialog-header.css'),'var(--hub-header-bg')) throw new RuntimeException('Brand colour missing');

@@ -20,3 +20,50 @@ blockquote { border-left: 3px solid #94a3b8; padding-left: 12pt; color: #475569;
 .homehub-align-center { text-align: center; }
 .homehub-align-right { text-align: right; }
 .homehub-align-justify { text-align: justify; }
+
+/* GitHub-style alerts and ordinary quotes. */
+blockquote, .homehub-alert { margin: 1em 1.5em; padding: .1em 1em; border: 0; border-left: 3px solid var(--quote-color, #8b949e); background: none; font-style: normal; color: inherit; }
+.homehub-alert > :first-child { color: var(--quote-color); margin-top: 0; }
+.homehub-alert > :last-child, blockquote > :last-child { margin-bottom: 0; }
+.homehub-alert-note { --quote-color: #0969da; }
+.homehub-alert-tip { --quote-color: #1a7f37; }
+.homehub-alert-important { --quote-color: #8250df; }
+.homehub-alert-warning { --quote-color: #9a6700; }
+.homehub-alert-caution { --quote-color: #cf222e; }
+blockquote { border-left-color: #8b949e; }
+.homehub-alert-note { border-left-color: #0969da; } .homehub-alert-note > :first-child { color: #0969da; }
+.homehub-alert-tip { border-left-color: #1a7f37; } .homehub-alert-tip > :first-child { color: #1a7f37; }
+.homehub-alert-important { border-left-color: #8250df; } .homehub-alert-important > :first-child { color: #8250df; }
+.homehub-alert-warning { border-left-color: #9a6700; } .homehub-alert-warning > :first-child { color: #9a6700; }
+.homehub-alert-caution { border-left-color: #cf222e; } .homehub-alert-caution > :first-child { color: #cf222e; }
+
+/* PDF only: reuse the bundled Font Awesome Solid glyphs after Pandoc
+ * has removed the empty browser icon elements. The fallback span survives. */
+@font-face {
+    font-family: 'HomeHub Alert Icons';
+    src: url('../vendor/fontawesome/webfonts/fa-solid-900.woff2') format('woff2');
+    font-weight: normal;
+    font-style: normal;
+}
+.homehub-alert > :first-child .homehub-alert-fallback { font-size: 0; }
+.homehub-alert > :first-child .homehub-alert-fallback::before {
+    font-family: 'HomeHub Alert Icons';
+    font-size: 10pt;
+    font-weight: normal;
+    font-style: normal;
+    display: inline-block;
+    width: 1.25em;
+    text-align: center;
+}
+.homehub-alert-note > :first-child .homehub-alert-fallback::before { content: "\f05a"; }
+.homehub-alert-tip > :first-child .homehub-alert-fallback::before { content: "\f0eb"; }
+.homehub-alert-important > :first-child .homehub-alert-fallback::before { content: "\f06a"; }
+.homehub-alert-warning > :first-child .homehub-alert-fallback::before { content: "\f071"; }
+.homehub-alert-caution > :first-child .homehub-alert-fallback::before { content: "\f056"; }
+
+/* Static task paragraphs survive Pandoc without form controls or bullets. */
+ul, ol { padding-left: 30pt; margin: 1em 0; }
+li > ul, li > ol { margin: 0; }
+.homehub-export-task { margin-left: 30pt; }
+.homehub-export-task > p { margin: 0; position: relative; }
+.homehub-task-marker { font-family: 'DejaVu Sans', sans-serif; position: absolute; right: 100%; margin-right: 3pt; white-space: nowrap; }

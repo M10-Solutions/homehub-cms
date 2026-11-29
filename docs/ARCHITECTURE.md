@@ -1,6 +1,6 @@
 # HomeHub CMS – Architektur und Grundsätze
 
-Geltungsstand: Release 1.2.0. Test- und Abnahmenachweise: [ACCEPTANCE.md](ACCEPTANCE.md).
+Geltungsstand: Release 1.3.0 (29.11.2026); Anwendungsversion 1.3.0-20261129; Betreiberfreigabe erteilt. Test- und Abnahmenachweise: [ACCEPTANCE.md](ACCEPTANCE.md).
 
 ## Entwicklungsmethodik
 
@@ -81,7 +81,7 @@ PHP 8.3/Apache, Composer PSR-4 `HomeHub\` → `src/lib/`, CommonMark 2.x, Symfon
 | src/page-actions.php | Admin-Seitenoperationen, CSRF und Revision bei Settings/Move |
 | src/page.php | Seiten-ID-Resolver mit Zugriffskontrolle |
 | src/page-picker-api.php | lesbare veröffentlichte Seiten mit ID |
-| src/admin.php | Medien-, Benutzer- und Schlagwortverwaltung |
+| src/admin.php | Medien-, Benutzer- und Schlagwortverwaltung, Papierkorb und Bestandsübersicht |
 | src/media-api.php | rollen-/CSRF-geschützte Medienliste und Mutationen für Picker |
 | src/media.php | Auslieferung per ID oder Legacy-Pfad mit MED-SEC-Kontext |
 | src/export.php / chapter-export.php | Einzel-/Kapitelexport mit Leserechteprüfung |
@@ -95,6 +95,7 @@ PHP 8.3/Apache, Composer PSR-4 `HomeHub\` → `src/lib/`, CommonMark 2.x, Symfon
 | DocumentBody / AlignedMarkdown | portabler Titelvorspann, gemeinsame sichere CommonMark-Konfiguration und Ausrichtungsblöcke |
 | PageIdentity / PageFolders / NavigationTree | ID-Inventur, sichere Ordnerliste, hierarchische Navigation |
 | PermissionService / Session / JSONAuthenticator | Zugriffsregeln, Session-Cookies, JSON-Konten und atomare Benutzeränderungen |
+| AdminStatistics | Live-Bestandsübersicht für Administratoren; keine persistente Statistik, keine globale atomare Momentaufnahme |
 | MediaLibrary / MediaRegistry | sichere Datei-/Ordneroperationen, persistente Medien-ID-Pfad-Zuordnung |
 | MediaMover / MediaDeleter / MediaBatch | gesperrte Medienoperationen, Teilerfolg bei Batch |
 | MediaOperationLock | gemeinsame Sperre für Seiten-/Medienmutation, Tag-Administration, Migration und ZIP-Export |
@@ -104,7 +105,7 @@ PHP 8.3/Apache, Composer PSR-4 `HomeHub\` → `src/lib/`, CommonMark 2.x, Symfon
 
 ### ARCH-0004 – Export und Konverter
 
-Kapitelexport sammelt freigegebene Seiten hierarchisch; PDF/ODT über Pandoc, PDF via WeasyPrint, ODT mit `docs/templates/reference.odt` und DOM/ZipArchive-Nachbearbeitung. OdtImageFitter ermittelt Breite aus Standard-Master-Page/Page-Layout, 16 cm Fallback. ZIP schreibt Markdown/Medien und relative Referenzen, Tag-Namen. Temporäre Exportdateien werden bereinigt.
+Kapitelexport sammelt freigegebene Seiten hierarchisch; PDF/ODT über Pandoc, PDF via WeasyPrint, ODT mit `docs/templates/reference.odt` und DOM/ZipArchive-Nachbearbeitung. OdtImageFitter ermittelt Breite aus Standard-Master-Page/Page-Layout, 16 cm Fallback. ZIP schreibt Markdown/Medien und relative Referenzen, Tag-Namen. Temporäre Exportdateien werden bereinigt. AlignedMarkdown aktiviert die CommonMark-Strikethrough- und TaskList-Erweiterungen und rendert Alerts für die gemeinsame Darstellung. AlertRenderer trennt die deutschen Anzeigetitel von den unveränderten englischen Markern und internen Stilnamen; der ODT-Export verwendet dieselbe Titelzuordnung. PDF verwendet die lokale Font-Awesome-WOFF2-Schrift via Export-CSS. ODT übersetzt Ausrichtungs- und Alert-Klassen in native Stile; OdtImageFitter bettet statische, farbige SVG-Konturen der verwendeten Alert-Icons als Zeichen ein, dedupliziert je Typ, inklusive Manifest-Einträgen. Keine ODT-Schrifteinbettung. Aufgabenlisten erhalten im Browser eine explizite Markierungsklasse mit unterdrücktem Aufzählungspunkt. DocumentExporter ersetzt HTML-Checkboxen vor Pandoc durch statische Symbole; PDF positioniert diese im Markierungsbereich, OdtImageFitter erzeugt native ODF-Listenmarkierungen für offene und erledigte Aufgaben mit an Pandoc-Listen angelehnter Geometrie. Die Nachbearbeitung normalisiert Quote-Einzüge, Tabellenabstände und Codeabsätze; direkt aufeinanderfolgende Codeblöcke gleichen Stils können zusammengefasst werden. Browser-Kopieraktion nutzt Clipboard-API mit execCommand-Fallback; Exportformat-Auswahl synchronisiert das native Formularfeld.
 
 ### ARCH-0005 – Wartungswerkzeuge
 

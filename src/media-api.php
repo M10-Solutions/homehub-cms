@@ -15,6 +15,7 @@ try {
     if (!$auth->isSigned() || !\HomeHub\PermissionService::can($auth->currentRole(), 'media.read')) reply(403, ['error'=>'Keine Berechtigung für Medienverwaltung.']);
     $media = new \HomeHub\MediaLibrary(dirname(__DIR__) . '/data/upload');
     $registry = new \HomeHub\MediaRegistry(dirname(__DIR__) . '/data/config');
+    $lock = new \HomeHub\MediaOperationLock(dirname(__DIR__) . "/data/config");
     $decorate = static function (array $items) use ($registry): array {
         foreach ($items as &$item) {
             $item['id'] = $registry->register($item['path']);
@@ -26,7 +27,7 @@ try {
     };
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $folder = (string) ($_GET['folder'] ?? '');
-        reply(200, ['folders'=>$media->folders(), 'items'=>$decorate($media->all($folder))]);
+        reply(200, $lock->run(fn()=>['folders'=>$media->folders(), 'items'=>$decorate($media->all($folder))]));
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') reply(405, ['error'=>'Methode nicht erlaubt.']);
     $token = (string) ($_POST['csrf'] ?? '');
@@ -39,10 +40,9 @@ try {
     $action = (string) ($_POST['action'] ?? '');
     $required = $action === 'upload' ? 'media.upload' : 'media.manage';
     if (!\HomeHub\PermissionService::can($auth->currentRole(), $required)) reply(403, ['error'=>'Keine Berechtigung.']);
-    if ($action === 'folder') $media->createFolder((string) ($_POST['folder'] ?? ''));
+    if ($action === 'folder') $lock->run(fn()=> $media->createFolder((string) ($_POST['folder'] ?? '')));
     elseif ($action === 'upload') {
-        $uploaded = $media->upload($_FILES['file'] ?? [], (string) ($_POST['folder'] ?? ''));
-        $registry->register($uploaded);
+        $lock->run(fn()=> $registry->register($media->upload($_FILES['file'] ?? [], (string) ($_POST['folder'] ?? ''))));
     }
     elseif ($action === 'move') {
         (new \HomeHub\MediaMover($media, $registry, new \HomeHub\MediaOperationLock(dirname(__DIR__) . '/data/config')))
@@ -54,5 +54,5 @@ try {
     }
     else reply(400, ['error'=>'Unbekannte Aktion.']);
     $folder = (string) ($_POST['current_folder'] ?? $_POST['folder'] ?? '');
-    reply(200, ['folders'=>$media->folders(), 'items'=>$decorate($media->all($folder))]);
+    reply(200, $lock->run(fn()=>['folders'=>$media->folders(), 'items'=>$decorate($media->all($folder))]));
 } catch (\Throwable $e) { reply(400, ['error'=>$e->getMessage()]); }

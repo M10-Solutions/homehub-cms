@@ -45,7 +45,10 @@ $path = tempnam(sys_get_temp_dir(), 'homehub-odt-table-');
 try {
     $process = proc_open(['/usr/bin/pandoc', '--from=html', '--to=odt', '--output='.$path, '--reference-doc='.__DIR__.'/../docs/templates/reference.odt'], [0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']], $pipes);
     if (!is_resource($process)) throw new RuntimeException('Pandoc unavailable');
-    fwrite($pipes[0], '<table><thead><tr><th>Header</th></tr></thead><tbody><tr><td>Body</td></tr></tbody></table><table><tr><td>Other</td></tr></table>');
+    fwrite($pipes[0], '<table><thead><tr><th>Header</th></tr></thead><tbody><tr><td>Body</td></tr></tbody></table><table><tr><td>Other</td></tr></table><p>Before code</p><pre><code class="language-markdown">## Title
+
+- item
+last</code></pre><p>After code</p>');
     fclose($pipes[0]); stream_get_contents($pipes[1]); fclose($pipes[1]);
     $errors = stream_get_contents($pipes[2]); fclose($pipes[2]);
     if (proc_close($process) !== 0) throw new RuntimeException($errors);
@@ -62,6 +65,20 @@ try {
         $props = $xpath->query('//style:style[@style:name="'.$name.'"]/style:table-cell-properties')->item(0);
         if (!$props instanceof DOMElement || $props->getAttributeNS($fo, 'border') !== '0.5pt solid #C5CCD0') throw new RuntimeException('Missing table border: '.$name);
         if ($name === 'TableHeaderRowCell' && $props->getAttributeNS($fo, 'background-color') !== '#E8EEF1') throw new RuntimeException('Missing header background');
+    }
+    foreach ($xpath->query('//style:style[@style:family="table"]/style:table-properties') as $props) {
+        if ($props->getAttributeNS($fo, 'margin-bottom') !== '9pt') throw new RuntimeException('Missing table spacing');
+    }
+    $text = 'urn:oasis:names:tc:opendocument:xmlns:text:1.0';
+    $xpath->registerNamespace('text', $text);
+    $code = $xpath->query('//text:p[starts-with(@text:style-name,"HomeHubCodeBlock")]');
+    if ($code->length !== 1) throw new RuntimeException('Expected one code paragraph');
+    $paragraph = $code->item(0);
+    if ($xpath->query('./text:line-break', $paragraph)->length !== 3) throw new RuntimeException('Code line breaks lost');
+    $name = $paragraph->getAttributeNS($text, 'style-name');
+    $props = $xpath->query('//style:style[@style:name="'.$name.'"]/style:paragraph-properties')->item(0);
+    foreach (['line-height'=>'150%', 'margin-bottom'=>'9pt', 'padding-top'=>'9pt', 'padding-bottom'=>'9pt'] as $key=>$value) {
+        if (!$props || $props->getAttributeNS($fo, $key) !== $value) throw new RuntimeException('Missing code formatting: '.$key);
     }
     foreach (['Header', 'Body', 'Other'] as $value) if (!str_contains($dom->textContent, $value)) throw new RuntimeException('Missing table content');
 } finally { @unlink($path); }

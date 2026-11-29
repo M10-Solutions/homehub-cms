@@ -97,6 +97,27 @@ final class MediaRegistry
             throw $error;
         }
     }
+    public function relocateFolder(string $old, string $new, MediaLibrary $media): void
+    {
+        $moved = false;
+        try {
+            $this->transaction(static function (array &$data) use ($old, $new, $media, &$moved): void {
+                foreach ($data['items'] as $id => $item) {
+                    $path = $item['path'] ?? '';
+                    if (str_starts_with($path, $new . '/')) throw new \RuntimeException('Ziel ist bereits registriert.');
+                    if (str_starts_with($path, $old . '/')) $data['items'][$id]['path'] = $new . substr($path, strlen($old));
+                }
+                $media->renameFolder($old, $new); $moved = true;
+            });
+        } catch (\Throwable $error) {
+            if ($moved) {
+                try { $media->renameFolder($new, $old); }
+                catch (\Throwable $rollback) { throw new \RuntimeException('Kritischer Fehler: Ordner und Register prüfen.', 0, $error); }
+            }
+            throw $error;
+        }
+    }
+
     public function unregister(string $path): void
     {
         $this->transaction(static function (array &$data) use ($path): void {

@@ -32,6 +32,8 @@ final class DocumentExporter
                     $body .= $this->preparePage($member, $level);
                 }
             }
+            $body = self::exportTasks($body, $format);
+            if ($format === 'odt') $body = self::odtAlignment(self::odtAlertHeadings($body));
             if (file_put_contents($source, $body) === false) {
                 throw new \RuntimeException('Exportquelle konnte nicht erstellt werden.');
             }
@@ -97,6 +99,83 @@ final class DocumentExporter
             self::cleanup($directory);
             throw $exception;
         }
+    }
+
+    /** Convert task items to static paragraphs before Pandoc drops HTML inputs.
+     * Split mixed lists into runs, preserving ordinary list numbering. */
+    public static function exportTasks(string $html, string $format): string
+    {
+        if (!str_contains($html, 'homehub-task-item')) return $html;
+        $dom = new \DOMDocument();
+        $dom->loadHTML('<html><head><meta charset="UTF-8"></head><body>' . $html . '</body></html>', LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($dom);
+        $lists = array_reverse(iterator_to_array($xpath->query('//ul[li[contains(concat(" ", @class, " "), " homehub-task-item ")]] | //ol[li[contains(concat(" ", @class, " "), " homehub-task-item ")]]')));
+        foreach ($lists as $list) {
+            $parent = $list->parentNode;
+            $run = null;
+            $number = $list->hasAttribute('start') ? (int)$list->getAttribute('start') : 1;
+            foreach (iterator_to_array($xpath->query('./li', $list)) as $item) {
+                $input = $xpath->query('./input[@type="checkbox"] | ./p/input[@type="checkbox"]', $item)->item(0);
+                if (!$input) {
+                    if (!$run) {
+                        $run = $list->cloneNode(false);
+                        if ($list->tagName === 'ol') $run->setAttribute('start', (string)$number);
+                        $parent->insertBefore($run, $list);
+                    }
+                    $run->appendChild($item);
+                } else {
+                    $run = null;
+                    $task = $dom->createElement('div');
+                    $task->setAttribute('class', 'homehub-export-task');
+                    if ($format === 'odt') $task->setAttribute('custom-style', 'HomeHubTask');
+                    $symbol = $dom->createElement('span', $input->hasAttribute('checked') ? '☒' : '☐');
+                    $symbol->setAttribute('class', 'homehub-task-marker');
+                    if ($format === 'odt') $symbol->setAttribute('custom-style', 'HomeHubTaskSymbol');
+                    $input->parentNode->replaceChild($symbol, $input);
+                    if ($symbol->nextSibling instanceof \DOMText) {
+                        $symbol->nextSibling->data = ltrim($symbol->nextSibling->data, ' ');
+                    }
+                    if ($format === 'odt') $symbol->parentNode->insertBefore($dom->createTextNode(' '), $symbol->nextSibling);
+                    $paragraph = null;
+                    while ($item->firstChild) {
+                        $child = $item->firstChild;
+                        if ($child instanceof \DOMElement && in_array($child->tagName, ['p','ul','ol','div','blockquote','pre','table','h1','h2','h3','h4','h5','h6'], true)) {
+                            $paragraph = null;
+                            $task->appendChild($child);
+                        } else {
+                            if (!$paragraph && $child instanceof \DOMText && trim($child->nodeValue) === '') { $item->removeChild($child); continue; }
+                            if (!$paragraph) { $paragraph = $dom->createElement('p'); $task->appendChild($paragraph); }
+                            $paragraph->appendChild($child);
+                        }
+                    }
+                    $parent->insertBefore($task, $list);
+                }
+                ++$number;
+            }
+            $parent->removeChild($list);
+        }
+        $result = '';
+        foreach ($dom->getElementsByTagName('body')->item(0)->childNodes as $node) $result .= $dom->saveHTML($node);
+        return $result;
+    }
+
+    /** Pandoc's ODT writer preserves custom paragraph styles, but can drop
+     * custom character styles inside alert headings. Use a native heading
+     * paragraph style (not an outline heading) for the generated markup only. */
+    public static function odtAlertHeadings(string $html): string
+    {
+        return preg_replace_callback(
+            '~<p><strong><span custom-style="HomeHub(Note|Tip|Important|Warning|Caution)Title"><span class="homehub-alert-fallback">([^<]+)</span><i class="fa-solid fa-[a-z-]+ homehub-alert-icon" aria-hidden="true"></i> (Hinweis|Tipp|Wichtig|Warnung|Achtung)</span></strong></p>~u',
+            static fn(array $m): string => '<div custom-style="HomeHub' . $m[1] . 'Heading"><p>' . $m[2] . ' ' . AlertRenderer::TITLES[$m[1]] . '</p></div>',
+            $html
+        ) ?? $html;
+    }
+
+    /** Map trusted renderer alignment classes to native Pandoc paragraph styles. */
+    public static function odtAlignment(string $html): string
+    {
+        return preg_replace_callback('~<div class="homehub-align-(left|center|right|justify)">~',
+            static fn(array $m): string => '<div custom-style="HomeHubAlign' . ucfirst($m[1]) . '">', $html) ?? $html;
     }
 
     /** Populate Pandoc's native ODT index without an additional runtime. */

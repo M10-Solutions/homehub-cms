@@ -1,7 +1,7 @@
 ---
 id: p_bbab309f2f055d9192f845acf7a3ecb6
 title: HomeHub Benutzerhandbuch
-description: Kurzanleitung für HomeHub CMS 1.0.
+description: Kurzanleitung für HomeHub CMS.
 order: 20
 published: true
 nav: true
@@ -12,7 +12,7 @@ labels:
 
 # HomeHub Benutzerhandbuch
 
-Kurzanleitung für HomeHub CMS 1.0.
+Kurzanleitung für HomeHub CMS.
 
 Dieses Handbuch erklärt die wichtigsten Funktionen direkt im Wiki.
 

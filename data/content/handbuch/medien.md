@@ -22,7 +22,7 @@ Unterstützt werden JPEG, PNG, WebP, GIF, PDF und TXT bis 10 MiB pro Datei. Bild
 
 ## Medien verwalten
 
-Administratoren können in der Medienverwaltung Dateien umbenennen, verschieben oder löschen. Beim Mehrfachupload lassen sich einzelne Dateien vor dem Hochladen entfernen. Stabile Medien-IDs erhalten bestehende Links beim Umbenennen oder Verschieben.
+Administratoren können in der Medienverwaltung Dateien umbenennen, einzeln oder gesammelt verschieben und löschen. Der Ordnerbaum, die Raster- und Listenansicht sowie der Dateinamenfilter helfen bei der Orientierung. Über «Neu» legst du Ordner an; die benachbarten Symbolbuttons erlauben Umbenennen und Löschen leerer Ordner. Beim Verschieben ist der im Dialog angezeigte Ordner das Ziel. Beim Mehrfachupload lassen sich einzelne Dateien vor dem Hochladen entfernen. Stabile Medien-IDs erhalten bestehende Links beim Umbenennen oder Verschieben. Alte pfadbasierte Links können dabei ungültig werden. Gelöschte Medien fehlen auf referenzierenden Seiten.
 
 ## Seiten verlinken
 

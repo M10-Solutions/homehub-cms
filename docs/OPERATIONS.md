@@ -11,14 +11,14 @@ HomeHub anschliessend im Browser öffnen. Bei einer neuen Installation ohne Benu
 
 Optionaler CLI-Bootstrap (nur falls noch kein Benutzerkonto angelegt wurde): `docker compose exec -u www-data homehub php bin/create-admin.php`. Die Passworteingabe ist dort sichtbar; nur in einem privaten Terminal verwenden. Für bestehende Installationen vor Updates `data/config` sichern; den Initialisierungsmarker nicht entfernen.
 
-Aufruf: `http://homehub.local:8011/` (Hostnamen an Installation anpassen), Administration `/admin.php`. Dort Benutzer, Medien und Schlagwörter verwalten; Seiten im Wiki bearbeiten. Funktionsdetails siehe SPEC-EDITOR.md und SPEC-ADMIN.md.
+Aufruf: `http://homehub.local:8011/` (Hostnamen an Installation anpassen), Administration `/admin.php`. Dort Bestandsübersicht einsehen sowie Benutzer, Medien, Papierkorb und Schlagwörter verwalten; Seiten im Wiki bearbeiten. Funktionsdetails siehe SPEC-EDITOR.md und SPEC-ADMIN.md.
 
 Für eine isolierte Erstinstallations-Abnahme auf dem NAS siehe `ACCEPTANCE.md` und `bin/prepare-fresh-install-test.sh`.
 
 ## Aktualisierung / bestehende Installation
-Vor Updates `data/` sichern. Patch über Projektverzeichnis entpacken und genannte Löschungen explizit durchführen. Vollarchive enthalten Beispielinhalte: niemals über produktive `data/content`, `data/config` oder `data/upload` schreiben. Bestehende IDs, JSON-Dateien und Passwort-Hashes nicht manuell ersetzen.
+Vor Updates alle zur Installation gehörenden laufenden Compose-Dienste im Wartungsfenster mit `docker compose stop` stoppen und den Zustand mit `docker compose ps -a` kontrollieren. Vollständige Sicherung einschliesslich `data/` erstellen. Patch über Projektverzeichnis entpacken und genannte Löschungen explizit durchführen. Vollarchive enthalten Beispielinhalte: niemals über produktive `data/content`, `data/config` oder `data/upload` schreiben. Bestehende IDs, JSON-Dateien und Passwort-Hashes nicht manuell ersetzen.
 
-Compose bindet `src/`, `bin/`, `tests/`, `docs/templates/` read-only und `data/` beschreibbar ein. Änderungen an diesen Code-/Testdateien benötigen bei vorhandenem Mount keinen Neustart. OPcache prüft Zeitstempel; Browser ggf. mit Ctrl+F5 aktualisieren. Änderungen an Dockerfile, Apache/PHP-Konfiguration, Composer-Abhängigkeiten und Entrypoint werden erst durch Neubau/Neuerstellung des Containers wirksam:
+Compose bindet `src/`, `bin/`, `tests/`, `docs/templates/` read-only und `data/` beschreibbar ein. Einzelne Code-/Teständerungen benötigen bei vorhandenem Mount normalerweise keinen Neustart; für Release-Updates gilt dennoch das oben beschriebene Stoppen und anschliessende Starten. Nach dem Start die Versionsanzeige im Content- und Admin-Bereich mit der erwarteten Releaseversion vergleichen. OPcache prüft Zeitstempel; Browser ggf. mit Ctrl+F5 aktualisieren. Änderungen an Dockerfile, Apache/PHP-Konfiguration, Composer-Abhängigkeiten und Entrypoint werden erst durch Neubau/Neuerstellung des Containers wirksam:
 
 ```sh
 docker compose up -d --build
@@ -37,7 +37,7 @@ Exportfunktionen siehe SPEC-EDITOR.md.
 `docs/templates/reference.odt` kann in LibreOffice Writer angepasst werden (Seitenränder, Formatvorlagen). Im Compose-Betrieb werden Änderungen bei neuen Exporten ohne Neustart wirksam. ODT-Bildbreite wird aus der Standard-Seitenvorlage berechnet. PDF nutzt `src/css/export.css` und bei Kapiteln `chapter-document.css`. ZIP enthält referenzierte lokale Medien statt kompletter Bibliothek.
 
 ## Backup und Wiederherstellung
-Vor einem Update Schreibzugriffe beenden (Wartungsfenster, `docker compose stop homehub`). Vollständiges Projekt einschliesslich `data/` und individueller Compose-/Konfigurationsdateien geschützt sichern. Sicherung ausserhalb des Projektverzeichnisses aufbewahren und auf Lesbarkeit prüfen. Patch ohne Nutzdaten einspielen; individuelle Konfiguration erhalten. Anschliessend `docker compose up -d --build`. Bei Rückkehr zum alten Stand Container stoppen und zusammengehörigen Code- und Datenstand aus der Sicherung wiederherstellen; seit dem Backup entstandene Änderungen vorher separat sichern. Restore zunächst auf isolierter Instanz mit eigenem Port und separaten Daten prüfen.
+Vor einem Update Schreibzugriffe beenden (Wartungsfenster, `docker compose stop`). Vollständiges Projekt einschliesslich `data/` und individueller Compose-/Konfigurationsdateien geschützt sichern. Sicherung ausserhalb des Projektverzeichnisses aufbewahren und auf Lesbarkeit prüfen. Patch ohne Nutzdaten einspielen; individuelle Konfiguration erhalten. Anschliessend `docker compose up -d --build`. Bei Rückkehr zum alten Stand Container stoppen und zusammengehörigen Code- und Datenstand aus der Sicherung wiederherstellen; seit dem Backup entstandene Änderungen vorher separat sichern. Restore zunächst auf isolierter Instanz mit eigenem Port und separaten Daten prüfen.
 
 ## Mitgelieferte Beispielinhalte
 
@@ -51,7 +51,7 @@ Optional `.env.example` nach `.env` kopieren und Werte anpassen. Ohne `.env` gel
 Nur in einer sauberen Entwicklungskopie mit Docker und Netzwerkzugriff: `sh bin/prepare-composer-lock.sh`. Das Skript erzeugt bei fehlendem Lockfile ein echtes Lockfile im PHP-Laufzeitimage, prüft es und führt Composer-Audit aus; bei Fehlern bricht es ab. `docs/composer-licenses.json` manuell bewerten und beide Dateien versionieren. Anschliessend `docker compose --profile qa run --rm --no-deps --build qa`. Ohne Lockfile ist ein Übergangsbuild möglich, aber keine öffentliche Freigabe. GitHub Actions prüft Regression, Lockfile und Audit.
 
 ### Fixierte Composer-Abhängigkeiten
-Das Auslieferungsarchiv enthält nun composer.lock und docs/composer-licenses.json. Beim nächsten Build werden die fixierten Paketversionen installiert. Danach strikte QA ausführen. Das Lockfile im Entwicklungsrepository versionieren.
+Das Auslieferungsarchiv enthält composer.lock und docs/composer-licenses.json. Beim nächsten Build werden die fixierten Paketversionen installiert. Danach strikte QA ausführen. Das Lockfile im Entwicklungsrepository versionieren.
 
 
 ## Migration älterer Links
@@ -88,7 +88,7 @@ Regressionstest auf dem Entwicklungsrechner: `php tests/migrate-page-links.php`.
 ## Vorgehen
 
 1. Vor Änderungen eine vollständige Sicherung von `data/` anlegen.
-2. Nach dem Einspielen des Patches **vor Medienverschiebungen** ausführen:
+2. Bei noch vorhandenen Alt-URLs **vor Medienverschiebungen** ausführen:
 
    `docker compose exec homehub php bin/migrate-media-links.php --check`
 
@@ -108,7 +108,7 @@ Regressionstest auf dem Entwicklungsrechner: `php tests/migrate-page-links.php`.
 - Bei einem Fehler während des Schreibens kann ein Teil der Seiten bereits migriert sein; die Backups bleiben erhalten. Es gibt **keinen automatischen Rollback**.
 - Nur explizite lokale Alt-URLs werden migriert: `/media.php?file=...`, `/data/upload/...`, `/upload/...`, `/uploads/...`. Externe URLs, beliebige relative Bildnamen und komplexe Markdown-Konstrukte werden nicht geraten.
 - Referenzen in YAML, Codeblöcken und Inline-Code bleiben unverändert.
-- Das Entfernen des Laufzeit-Scanners bedeutet: Medien können trotz bestehender Referenzen gelöscht werden. Nach dem Löschen fehlen diese Medien auf den Seiten.
+- Medien können trotz bestehender Referenzen gelöscht werden. Nach dem Löschen fehlen diese Medien auf den Seiten.
 - Wenn eine Datei noch nicht in `media-index.json` registriert ist, zuerst Medienverwaltung öffnen, um sie registrieren zu lassen.
 
 ## Wiederherstellung

@@ -19,6 +19,9 @@ final class AlignedMarkdown
         $environment = new Environment(['html_input' => 'strip', 'allow_unsafe_links' => false]);
         $environment->addExtension(new CommonMarkCoreExtension());
         $environment->addExtension(new TableExtension());
+        $environment->addExtension(new \League\CommonMark\Extension\TaskList\TaskListExtension());
+        $environment->addExtension(new \League\CommonMark\Extension\Strikethrough\StrikethroughExtension());
+        $environment->addRenderer(\League\CommonMark\Extension\CommonMark\Node\Block\BlockQuote::class, new AlertRenderer(), 100);
         return new MarkdownConverter($environment);
     }
 
@@ -57,7 +60,7 @@ final class AlignedMarkdown
         }
         $flush();
         while ($stack !== []) { array_pop($stack); $out .= '</div>'; }
-        return $out;
+        return preg_replace('~<li>(?=\s*(?:<p>\s*)?<input\b[^>]*\btype="checkbox")~i', '<li class="homehub-task-item">', $out) ?? $out;
     }
 
     /** Convert HomeHub blocks to Pandoc fenced divs for document export. */

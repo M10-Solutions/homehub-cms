@@ -93,3 +93,8 @@ body { min-width: 0; }
   .admin-layout > .admin-main { margin-left: 0; width: 100%; min-height: 50vh; }
   .admin-layout { padding-top: var(--hub-header-height); }
 }
+
+/* Shared version footer, including administration. */
+.hub-public-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hub-public-footer > span { padding: 0; }
+.hub-public-footer .hub-app-version { margin-left: auto; white-space: nowrap; text-align: right; }

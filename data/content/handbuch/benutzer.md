@@ -30,4 +30,4 @@ Ohne Anmeldung sind nur öffentlich lesbare, veröffentlichte Seiten erreichbar.
 
 Administratoren können Seiten für alle, angemeldete Benutzer, bestimmte Rollen oder einzelne Benutzer freigeben. Kapitelberechtigungen gelten für Nicht-Administratoren auch auf Unterseiten. Eine Unterseite kann eine übergeordnete Einschränkung nicht aufheben.
 
-Medien sind davon ausgenommen: Wer die Medien-URL kennt, kann die Datei abrufen. HomeHub 1.0 ist für ein vertrauenswürdiges privates Netzwerk vorgesehen.
+Medienabrufe über Seiten benötigen eine lesbare Seite und eine gültige Medienreferenz. Editoren und Administratoren haben unabhängig von Kapitelberechtigungen Zugriff auf die gesamte Medienbibliothek. HomeHub ist für vertrauenswürdige private Netze vorgesehen.

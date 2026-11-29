@@ -1,8 +1,26 @@
 # Changelog
 
+## 1.3.0 – Markdown, Export und Administration (29.11.2026)
+
+- Technische Bereinigung: obsolete Medien-CSS-Regeln entfernt, gemeinsame Admin-Titelklassen verwendet und zwei bestehende UAT-002c.1-Prüfungen wieder in die QA-Suite aufgenommen.
+- IDEA-35: Bestandsübersicht auf der Admin-Einstiegsseite, fünf Kennzahlenkarten ausschliesslich für Administratoren; Visuelle Abnahme und Regression laut Betreiber erfolgreich.
+
+- Deutsche Alert-Anzeigetitel in CMS, Vorschau, PDF und ODT; GitHub-Marker unverändert. Betreiberabnahme und Regression laut Betreiber erfolgreich.
+- IDEA-27: fünf GitHub-kompatible Alerts und normale Quotes mit einheitlicher beidseitiger Einrückung; Font Awesome in CMS/PDF, eingebettete SVG-Icons in ODT.
+- GFM-Durchstreichen und native ODT-Textausrichtung; kompakte Codeblöcke mit Syntaxfarben, einheitlicher Abstand nach Tabellen und Codeblöcken.
+- GFM-Aufgabenlisten im gemeinsamen Renderer aktiviert; Checkboxen ersetzen Aufzählungspunkte, statische PDF-Symbole und native ODT-Listenmarkierungen; einheitlicher Textbeginn aller Listenarten. Abschliessende visuelle Abnahme und Regression laut Betreiber erfolgreich.
+- HomeHub-konforme Exportformat-Auswahl und Code-Kopierfunktion mit HTTP-Fallback.
+- Visuelle Abnahme und Regression des letzten Entwicklungsstands laut Betreiber erfolgreich; IDEA-27 abgeschlossen. Keine neuen Laufzeitabhängigkeiten oder Datenmigrationen. Anwendungsversion `1.3.0-20261129`; finale Betreiberfreigabe am 29.11.2026 erteilt.
+
+- IDEA-30/31/32: Admin-Version, alphabetische Navigation und Seitentitel im Papierkorb implementiert; Visuelle Abnahme und Regression laut Betreiber erfolgreich.
+
+- IDEA-33: Medienverwaltung mit Ordnerbaum, Raster-/Listenansicht, zentraler Toolbar, Upload-Dialog, Ordnerumbenennung und Löschen leerer Ordner sowie Zielverzeichnisbrowser für Einzel- und Sammelverschiebungen.
+- Einheitliche Admin-Titel, Beschreibungen und Toolbars; keine redundante Navigation auf der Einstiegsseite.
+- Benutzerhandbuch aktualisiert; technische Bereinigung und abschliessende Entwicklungsregression laut Betreiber erfolgreich. Finale visuelle NAS-Abnahme, Regression und Versionsanzeige laut Betreiber erfolgreich; Veröffentlichung, CI und Audit noch nicht bestätigt. Siehe docs/ACCEPTANCE.md.
+
 ## 1.2.0 – Kapitelstrukturen verschieben (27.11.2026)
 
-Anwendungsversion `1.2.0-20261127`. Release Candidate laut Betreiber erfolgreich getestet; endgültige Betreiberfreigabe am 27.11.2026 erteilt. Veröffentlichung, CI und Audit noch nicht bestätigt.
+Anwendungsversion `1.2.0-20261127`. Release Candidate laut Betreiber erfolgreich getestet; endgültige Betreiberfreigabe am 27.11.2026 erteilt. Veröffentlichung laut Betreiber erfolgt; CI und Audit nicht separat bestätigt.
 
 - Verschieben-Dialog: kürzere Beschriftungen, dezente Zielpfadvorschau, kontextabhängiger ACL-Hinweis und keine technischen ID-Hinweise.
 

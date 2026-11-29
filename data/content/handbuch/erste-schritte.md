@@ -19,7 +19,7 @@ Bei einer neuen Installation führt dich die browserbasierte Ersteinrichtung dur
 1. Melde dich über den Anmeldebereich an.
 2. Wähle eine Seite in der Navigation.
 3. Nutze das Stiftsymbol, um eine berechtigte Seite zu bearbeiten.
-4. Öffne als Administrator die Verwaltung für Benutzer, Medien und Schlagwörter.
+4. Öffne als Administrator die Verwaltung für Benutzer, Medien, Papierkorb und Schlagwörter. Die Einstiegsseite zeigt eine Bestandsübersicht.
 
 Auf kleinen Bildschirmen öffnest du die Navigation über das Menüsymbol. Mit Sonne oder Mond wechselst du das Farbschema.
 

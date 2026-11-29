@@ -1,6 +1,6 @@
 # HomeHub CMS – Funktionsspezifikation Administration
 
-Geltungsstand: Release 1.2.0 (`1.2.0-20261127`). Architekturgrundsätze: [ARCHITECTURE.md](ARCHITECTURE.md). Content-Funktionen: [SPEC-EDITOR.md](SPEC-EDITOR.md).
+Geltungsstand: Release 1.3.0 (29.11.2026); Anwendungsversion 1.3.0-20261129; Betreiberfreigabe erteilt. Architekturgrundsätze: [ARCHITECTURE.md](ARCHITECTURE.md). Content-Funktionen: [SPEC-EDITOR.md](SPEC-EDITOR.md).
 
 ## Allgemeines
 
@@ -25,6 +25,20 @@ Oberhalb 1024 CSS-Pixel bleibt die Desktop-Navigation mit Wiki-Klappzustand und 
 ### ADMIN-0005 – Theme
 
 Light ist Standard. Gemeinsamer Header-Schalter (`role=switch`) wechselt ohne Reload auch vor Anmeldung; Mond im Light-, Sonne im Dark-Modus. Auswahl unter `homehub.theme` pro Browser und Origin, nicht pro Benutzer. Ohne Speicher funktioniert der Wechsel auf der aktuellen Seite; Tabs derselben Origin werden synchronisiert. Content, Navigation, Suche, Markdown, Editor, Dialoge und Administration nutzen gemeinsame Dark-Farbrollen. Primär-/Gefahrfarben bleiben semantisch, Bilder und Syntaxhighlighting werden nicht invertiert, Exportformatierung bleibt unverändert.
+
+### ADMIN-0006 – Versionsanzeige und Navigation
+
+Admin-Footer einschliesslich Login zeigt die zentrale Anwendungsversion analog zum Content-Footer. Admin-Funktionen alphabetisch: Benutzerverwaltung, Medienverwaltung, Papierkorb, Schlagwörter; nur berechtigte Einträge sichtbar.
+
+### ADMIN-0007 – Bestandsübersicht (IDEA-35)
+
+Nur Administratoren sehen auf der Einstiegsseite fünf nicht interaktive Kennzahlenkarten. Seiten: gültige Markdown-Dateien im Content-Bestand, inklusive versteckter Seiten und Entwürfe; ungültige Dateien separat ausgewiesen, symbolische Links ausgeschlossen. Medien: Dateien gemäss Medienbibliothek in allen Ordnern; Ordnerzahl ohne Hauptordner. Benutzer: aktive und inaktive Konten. Schlagwörter: Katalog und Verwendung gemäss Schlagwortverwaltung. Papierkorb: Einträge und enthaltene Seiten. Fehler je Karte als nicht verfügbar statt Null. Aktualisierung bei Seitenaufruf, keine persistente Statistik, kein Tracking; keine globale atomare Momentaufnahme. Responsive Karten mit bestehenden Theme-Farben, keine redundante Navigation.
+
+### ADMIN-0008 – Einheitliche Admin-Oberfläche
+
+Benutzerverwaltung, Medienverwaltung, Papierkorb und Schlagwörter verwenden Titel und Kurzbeschreibung analog zum Content-Bereich sowie eine zentrale, responsiv umbrechende Toolbar. Benutzerverwaltung und Schlagwörter: primäre Aktion Neu, direkte Symbolaktionen mit Tooltip, danach Suche und vorhandene Filter sowie Ergebniszähler. Papierkorb: Wiederherstellen, endgültig löschen und separat gruppiertes Leeren; Auswahlzähler und Hinweis auf aktuelle geerbte Berechtigungen bleiben erhalten. Toolbar-Bedienelemente sind 38 CSS-Pixel hoch. Bestehende Berechtigungen und Operationen bleiben unverändert.
+
+Die Admin-Einstiegsseite verwendet denselben Titel- und Beschreibungsstil. Die Verwaltungsbereiche sind ausschliesslich über die rollenabhängige Seitennavigation erreichbar; eine zusätzliche Navigation und eine Toolbar ohne Aktionen entfallen. Der Link zum Wiki bleibt erhalten.
 
 ## Anmeldung und Authentifizierung
 
@@ -165,6 +179,14 @@ Einzelne Dateien lassen sich vor Upload aus der tatsächlichen Auswahl entfernen
 
 Bibliothekskontext nur für `media.read` (Editor/Admin), unabhängig von Kapitel-ACL. Editor/Admin sind für alle Medien vertrauenswürdig. Kontextlose Anfragen liefern 404; kein HTTP-Referer als Nachweis. `private, no-store`. Seitenkontext und gerenderte Referenzen sind in der Content-Spezifikation geregelt.
 
+### MEDIA-0007 – Arbeitsbereich und Ordneroperationen
+
+Zweigeteilter Arbeitsbereich mit hierarchischer Ordnernavigation (auch mobil sichtbar), Breadcrumb, Dateinamenfilter, Raster- und Listenansicht, lokal gespeicherter Ansicht, modalem Upload und kontextbezogenen Einzel- und Sammelaktionen. Ordner können im selben Elternverzeichnis umbenannt werden; Medienregisterpfade aller Nachkommen werden unter der Medienoperationssperre angepasst, IDs bleiben erhalten. Nur leere Ordner nach Bestätigung löschen; Hauptordner, Kollisionen und symbolische Links sind ausgeschlossen. Bestehende Rollen, CSRF-Prüfung und Upload-Limiten bleiben bestehen. Rollback bei Registerfehler nach Möglichkeit; keine Crash-Atomizität. Alte Pfadlinks können brechen.
+
+Zentrale umbrechende Toolbar mit Upload, Ordnererstellung, Ordneraktionen, dauerhaft sichtbaren kontextabhängig deaktivierten Sammelaktionen, Filter und Ansichtswechsel. Ordnererstellung und Ordneraktionen ausschliesslich in der Toolbar oberhalb der Ordnerstruktur; Upload als erste Aktion oberhalb des Medienbereichs. Ordneraktionen beziehen sich auf den ausgewählten Ordner. Der Ordnerbutton «Neu» verwendet denselben Primärstil wie «Hochladen». Titel und Kurzbeschreibung orientieren sich typografisch am Content-Bereich. Der Ordnerbutton «Neu» sowie die direkten Symbolbuttons für Umbenennen und Löschen stehen mit vollständigen Tooltips linksbündig nebeneinander ohne internen Umbruch; deaktivierte Löschaktionen sind neutral grau. Der Ordnerbaum beginnt direkt mit dem Hauptordner; nur Unterordnerzweige sind aufklappbar. Sammelaktionen verwenden Checkbox-Symbole für Auswahl und Abwahl sowie ein Vierpfeilsymbol für Verschieben. Suchfeld und Toolbar-Buttons haben dieselbe Höhe (38 CSS-Pixel). Kompakte Karten mit vollständiger Bildvorschau, einzeiligem Dateinamen und Tooltip sowie internem Kontextmenü. Dateizähler mit Singular/Plural.
+
+Medien verschieben (einzeln oder gesammelt): gemeinsamer Zielverzeichnisbrowser analog Seitenverwaltung, Start im aktuellen Ordner, Breadcrumb mit Hauptordner, unmittelbar untergeordnete Ordner, «Eine Ebene höher», «Keine Unterordner», Zielpfad und deaktivierte Bestätigung bei unverändertem Ziel. Bestehende serverseitige Validierung und Medienoperationen bleiben verbindlich.
+
 ## Schlagwortverwaltung
 
 ### TAG-0001 – Katalog und Validierung
@@ -191,4 +213,5 @@ Admins allein verwalten den Papierkorb per CSRF-geschütztem POST. Wiederherstel
 
 ### TRASH-0003 – Bedienung
 
-Die Löschoption ist eine Checkbox (Standard: einzeln); bei geschützten Kapiteln mit Unterseiten ist für Admins die rekursive Option vorgegeben. Editoren erhalten keine Unterseitenanzahl; die serverseitige Schutzprüfung bleibt verbindlich. Papierkorb: Tabelle mit Mehrfachauswahl und zentraler Toolbar; Bestätigung im Dialog. Mehrfachaktionen werden je Eintrag ausgeführt und Konflikte einzeln gemeldet.
+Die Löschoption ist eine Checkbox (Standard: einzeln); bei geschützten Kapiteln mit Unterseiten ist für Admins die rekursive Option vorgegeben. Editoren erhalten keine Unterseitenanzahl; die serverseitige Schutzprüfung bleibt verbindlich. Papierkorb: Tabelle mit Seitentitel der gelöschten Hauptseite (aus gespeichertem Markdown; bei fehlendem Titel wie im Content-Bereich aus dem Namen abgeleitet, bei Lesefehler Gedankenstrich), ursprünglichem Pfad und Mehrfachauswahl und zentraler Toolbar; Bestätigung im Dialog. Mehrfachaktionen werden je Eintrag ausgeführt und Konflikte einzeln gemeldet.
+

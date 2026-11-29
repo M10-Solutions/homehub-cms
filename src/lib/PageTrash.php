@@ -52,6 +52,20 @@ final class PageTrash
         uasort($out, static fn($a,$b) => strcmp($b['date'], $a['date']));
         return $out;
     }
+    /** Read the original root title from the deleted payload, including legacy entries. */
+    public function title(string $id, string $slug): string
+    {
+        try {
+            $path = $this->path($this->entry($id) . '/content', $slug);
+            if (!is_file($path) || !is_readable($path)) return '—';
+            $raw = file_get_contents($path);
+            if ($raw === false) return '—';
+            [$meta] = PageMetadata::parse($raw);
+            return (string) ($meta['title'] ?? ucfirst(str_replace('-', ' ', basename($slug))));
+        } catch (\Throwable) {
+            return '—';
+        }
+    }
     public function remove(string $slug, bool $tree, string $actor, callable $authorize, ?callable $preflight = null): string
     {
         return (new MediaOperationLock($this->config))->run(function () use ($slug,$tree,$actor,$authorize,$preflight) {

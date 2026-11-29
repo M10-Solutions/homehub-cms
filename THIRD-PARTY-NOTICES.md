@@ -3,7 +3,7 @@
 HomeHub-eigener Code: GPL-3.0-or-later. Drittkomponenten behalten ihre Lizenzen.
 
 - Prism 1.30.0: MIT, Copyright 2012 Lea Verou; `docs/PRISM-LICENSE.txt`, Originalmodule und Hashmanifest unter `docs/vendor/prism-1.30.0/`. Lokales npm-Paket, unveränderte Module zusammengefügt. Quelle: https://registry.npmjs.org/prismjs/-/prismjs-1.30.0.tgz ; https://github.com/PrismJS/prism/tree/v1.30.0 . Unabhängiger Bytevergleich bewusst nicht durchgeführt; funktional abgenommen.
-- Font Awesome Free 6.7.2: MIT (Code), SIL OFL 1.1 (Fonts), CC BY 4.0 (Icons); `src/vendor/fontawesome/LICENSE.txt`.
+- Font Awesome Free 6.7.2: MIT (Code), SIL OFL 1.1 (Fonts), CC BY 4.0 (Icons); `src/vendor/fontawesome/LICENSE.txt`. Fünf SVG-Icon-Konturen in `src/lib/OdtImageFitter.php` aus der vorhandenen WOFF2-Schrift abgeleitet (FontTools, nur bei Erstellung), eingefärbt und auf quadratische Zeichenfläche gesetzt; Fonticons, Inc., CC BY 4.0, https://fontawesome.com/ und https://creativecommons.org/licenses/by/4.0/.
 - ODT: eigene LibreOffice-Vorlage, GPL-3.0-or-later, Copyright 2026 M10-Solutions; `docs/templates/README.md`. Funktional abgenommen.
 - Systempakete (inkl. Pandoc und WeasyPrint) und Basisimage behalten ihre Lizenzen. Kein fertiges Image zur Weitergabe vorgesehen.
 

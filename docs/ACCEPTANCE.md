@@ -42,6 +42,23 @@ Manuelle Stichproben nach betroffenen Änderungen: Erstinstallation auf isoliert
 
 Backup, Update, Versionsanzeige, vollständige strikte Regression, betroffene Browserfunktionen und tatsächliche Exportdownloads prüfen; Ergebnisse und ausdrückliche Betreiberfreigabe dokumentieren. Architektur: QA-0001–0002 und RELEASE-0002.
 
+## Entwicklungsstand für Release 1.3.0 – 29.11.2026
+
+Betreiberbestätigungen aus dem Entwicklungsdialog, keine separat vorliegenden Einzelprotokolle:
+
+- IDEA-27: Alerts, normale Quotes, deutsche Titel, PDF-/ODT-Icons; Durchstreichen, Ausrichtung, Code-/Tabellenabstände, Aufgabenlisten und einheitliche Listeneinzüge visuell und per Regression abgenommen. Exportauswahl und HTTP-Kopierfallback ebenfalls erfolgreich geprüft.
+- IDEA-30/31/32: Versionsanzeige, alphabetische Admin-Navigation und Seitentitel im Papierkorb visuell und per Regression abgenommen.
+- IDEA-33: Medienverwaltung einschliesslich Ordneroperationen, Toolbar-Iterationen und Zielverzeichnisbrowser visuell und per Regression abgenommen. Automatische Prüfungen: `tests/media-folder-ux.php`, `tests/media-006-batch.php`, `tests/media-operation-lock.php`, UI-Prüfungen.
+- IDEA-35: Bestandsübersicht und Regression laut Betreiber erfolgreich; `tests/admin-statistics.php`. Performance bei sehr grossen Beständen nicht gemessen; keine globale atomare Momentaufnahme.
+- Technische Bereinigung: abschliessender visueller Test und Regression laut Betreiber erfolgreich. Die Suite enthält 44 registrierte Tests, einschliesslich `uat-002c1.php` und `uat-002c1-nav.php`; keine separate Ausgabe mit Einzelresultaten oder Warnungsfreiheit vorliegend. Keine dynamische Code-Coverage-Analyse.
+
+Bekannte Grenzen: direkt aufeinanderfolgende ODT-Codeblöcke gleichen Stils können zusammengefasst werden; alte Medien-Pfadlinks können bei Verschiebungen brechen; Rollback von Ordneroperationen ist bestmöglich, nicht absturzsicher. Lokale Teilprüfung vor Betreiberabnahme: 37/44, sieben umgebungsbedingte Fehlschläge laut Entwicklungsprotokoll (Composer/PHP-Erweiterungen).
+
+Release Candidate `1.3.0-20261129` erstellt. Lokale PHP- und JavaScript-Syntaxprüfungen erfolgreich; lokale Regression 37/44, dieselben sieben Fehlschläge wie vor Versionspflege. Strikter Preflight blockiert durch fehlende DOM-, ZIP-, mbstring-Erweiterungen und Composer-Abhängigkeiten; keine strikten Tests ausgeführt. 
+
+### Finale Betreiberfreigabe 1.3.0 (TEST-0003)
+Am 29.11.2026 bestätigte der Betreiber nach erneutem Update den erfolgreichen visuellen Test, die Regression und die korrekte Versionsanzeige. Die zunächst alte Versionsanzeige führte der Betreiber auf nicht sauber gestoppte Docker-Instanzen zurück. Anschliessend erteilte er ausdrücklich die endgültige Betreiberfreigabe für `1.3.0-20261129`. Die Suite umfasst 44 registrierte Tests; ein separates finales Testlog, Backup-Nachweis und Einzelprotokolle der Exportprüfungen liegen nicht vor. CI, Composer-Audit und Veröffentlichung sind noch nicht bestätigt. Finalisierung ausschliesslich dokumentarisch; kein erneuter funktionaler Testlauf.
+
 ## Release 1.2.0 – IDEA-19, funktional abgenommen (27.11.2026)
 
 Prüfkatalog (Soll gemäss STRUCT-0002–0013):
@@ -74,7 +91,7 @@ Lokaler erweiterter PAGE-004-Test bestanden (YAML- und Converter-Testdoubles). L
 NAS: Betreiber bestätigte die funktionale Abnahme der Kapiteloperationen und Regression sowie die Nachprüfungen des Verzeichnisbrowsers und der Dialogbereinigung einschliesslich visueller Prüfung und Regression am 27.11.2026. Keine separaten Einzelprotokolle, Testanzahl oder Rollback-Fehlerinjektion bestätigt. Effektive Leserechte können durch Standortwechsel erweitert werden (STRUCT-0007); Rollback bleibt bestmöglich, nicht absturzsicher.
 
 ### Release 1.2.0 – finale Betreiberfreigabe
-Anwendung `1.2.0-20261127`. Funktionaler Stand eingefroren. Der Betreiber bestätigte am 27.11.2026 den erfolgreichen Test des versionierten Release Candidate und erteilte anschliessend ausdrücklich die endgültige Betreiberfreigabe. Einzelprotokolle zu TEST-0003, insbesondere Backup, Exportdownloads, strikter Regression nach Versionspflege, Testanzahl und Warnungsfreiheit, liegen nicht separat vor. Composer-Audit, GitHub Actions und Veröffentlichung nicht bestätigt. Der finale Abschluss ändert ausschliesslich Dokumentation; kein erneuter funktionaler Testlauf.
+Anwendung `1.2.0-20261127`. Funktionaler Stand eingefroren. Der Betreiber bestätigte am 27.11.2026 den erfolgreichen Test des versionierten Release Candidate und erteilte anschliessend ausdrücklich die endgültige Betreiberfreigabe. Einzelprotokolle zu TEST-0003, insbesondere Backup, Exportdownloads, strikter Regression nach Versionspflege, Testanzahl und Warnungsfreiheit, liegen nicht separat vor. Veröffentlichung laut Betreiber erfolgt; Composer-Audit und GitHub Actions nicht separat bestätigt. Der finale Abschluss ändert ausschliesslich Dokumentation; kein erneuter funktionaler Testlauf.
 
 ## Release 1.1.1 – 27.11.2026
 
@@ -187,3 +204,24 @@ Prism-Quellen und Lizenz sowie ODT-Herkunft: THIRD-PARTY-NOTICES.md. Kein zusät
 5. Veröffentlichung oder `nav`-Änderung allein umgeht keine eigene oder geerbte ACL. Medienzugriff gemäss MED-SEC.
 
 Vor Release 1.0.0: UAT-002a–f und UI-012 abgenommen; NAS 34/34 auf 0.13-20261123, finale NAS-QA 35/35 am 24.11.2026. CI #1 35/35 und Composer-Audit ohne Meldungen; nach Checkout-Update CI ohne Warnungen laut Betreiber. Keine zusätzliche ausdrückliche Einzelabnahme der Export-Risikogrenzen dokumentiert.
+
+
+## IDEA-27 / DOC-0003a und ergänzende Korrekturen – abgenommen (28.11.2026)
+
+- Alle fünf Marker und normales Zitat in Ansicht und Vorschau, Light/Dark und mobil prüfen; beidseitige Einrückung aller sechs Varianten auch in PDF und ODT kontrollieren.
+- Mehrzeilige Inhalte, Listen, Links, unbekannte Marker, Codeblöcke und verschachtelte Quotes prüfen.
+- PDF und ODT (Einzelseite und Kapitel) auf Lesbarkeit, Titel, Symbole und Seitenlinien prüfen; ODT in LibreOffice öffnen.
+- Strikte Regression gemäss QA-002 durchführen.
+
+Betreiber bestätigte die erfolgreiche visuelle Abnahme der SVG-Icons, der Markdown-/ODT-Formatkorrekturen (Durchstreichen, Ausrichtung, Codeblöcke, Tabellenabstände), der abschliessenden ODT-Abstandsoptimierung und der UI-Korrekturen (Exportformat-Auswahl und Code kopieren). PDF-Icons und ODT-Quote-Einzüge wurden separat erfolgreich abgenommen. Visueller Test und Regression des letzten UI-Stands laut Betreiber erfolgreich. Keine separate Testanzahl oder Einzelprotokolle für alle Browser, mobilen Ansichten und Exportumfänge vorgelegt. IDEA-27 und TASK-0010 abgeschlossen; keine neue Releasefreigabe.
+
+## DOC-0003 – Aufgabenlisten und Listenausrichtung (28.11.2026)
+
+- Offene und erledigte Aufgaben, nicht interaktive Checkboxen ohne zusätzlichen Aufzählungspunkt, normale und nummerierte Listen sowie bündigen Textbeginn in Ansicht, Vorschau, PDF und ODT prüfen. Mehrzeilige, gemischte und verschachtelte Listen als Prüffälle berücksichtigen.
+- Regression gemäss QA-002; `tests/markdown-alerts.php` prüft Aufgabenmarker, Exportzustände und native ODT-Listenmarkierungen.
+
+Betreiber bestätigte nach der abschliessenden Markierungskorrektur den erfolgreichen visuellen Test und Regressionstest. Keine separate Testanzahl oder Einzelprotokolle für Verschachtelung, Browser und Exportumfänge vorgelegt. Arbeitspaket abgeschlossen; keine neue Releasefreigabe.
+
+## AP 1 – Admin-Optimierungen (29.11.2026)
+
+Prüfkatalog: Versionsanzeige im Admin und Login mit Content vergleichen; Light/Dark und schmale Ansicht prüfen. Navigation alphabetisch und rollenabhängig prüfen. Papierkorb mit Einzel- und Kapitel-Löschung, bestehenden Einträgen, Sonderzeichen im Titel und Wiederherstellung prüfen. Regression gemäss QA-002. AP 1 sowie deutsche Alert-Titel: visueller Test und Regression laut Betreiber erfolgreich; keine separaten Einzelprotokolle.

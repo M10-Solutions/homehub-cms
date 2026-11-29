@@ -6,14 +6,18 @@
 
 Ein schlankes, dateibasiertes CMS für private Intranets, Haushalte und kleine Gemeinschaften. Inhalte werden als Markdown-Dateien gespeichert; eine Datenbank ist nicht erforderlich.
 
-Release: `1.2.0` · Anwendungsversion: `1.2.0-20261127` · Lizenz: GPL-3.0-or-later
+Release: `1.3.0` · Anwendung: `1.3.0-20261129` · Lizenz: GPL-3.0-or-later
 
 ![HomeHub CMS mit Wiki-Navigation und integriertem Benutzerhandbuch](docs/images/homehub-screenshot.jpg)
+
+
 
 ## Funktionen
 
 - Hierarchische Wiki-Navigation, Volltextsuche und Schlagwörter
-- Markdown-Editor mit Vorschau, Split-Ansicht und Medienverwaltung
+- Markdown-Editor mit Vorschau, Split-Ansicht, Alerts und Aufgabenlisten
+- Medienverwaltung mit Ordnerbaum, Raster-/Listenansicht und Sammelaktionen
+- Einheitliche Administration mit Bestandsübersicht für Administratoren
 - Stabile Seiten- und Medienreferenzen, Rollen und Kapitelberechtigungen
 - Bearbeitungssperren und Revisionsprüfung für mehrere Benutzer
 - Responsive Oberfläche mit Light- und Dark-Mode
@@ -47,7 +51,7 @@ docker compose --profile qa run --rm --no-deps --build qa
 
 - [Installation und Betrieb](docs/OPERATIONS.md)
 - [Content-/Editor-Spezifikation](docs/SPEC-EDITOR.md), [Admin-Spezifikation](docs/SPEC-ADMIN.md) und [Architektur](docs/ARCHITECTURE.md)
-- [Mitwirken](CONTRIBUTING.md), [Änderungen](CHANGELOG.md), [Drittkomponenten](THIRD-PARTY-NOTICES.md)
+- [Mitwirken](CONTRIBUTING.md), [Änderungen](CHANGELOG.md), [Tests und Abnahmen](docs/ACCEPTANCE.md), [Drittkomponenten](THIRD-PARTY-NOTICES.md)
 
 ## Lizenz
 

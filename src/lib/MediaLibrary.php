@@ -68,6 +68,27 @@ final class MediaLibrary
         if (!is_dir(dirname($path)) && !mkdir(dirname($path), 0755, true)) throw new \RuntimeException('Ordner konnte nicht angelegt werden.');
     }
 
+    public function renameFolder(string $old, string $new): void
+    {
+        if ($old === '' || $new === '' || !self::validFolder($old) || !self::validFolder($new) || dirname($old) !== dirname($new)) throw new \RuntimeException('Ungültiger Ordner.');
+        $source = $this->path($old); $target = $this->path($new);
+        if (!is_dir($source) || file_exists($target)) throw new \RuntimeException('Quellordner fehlt oder Ziel existiert bereits.');
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($source, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST) as $entry) {
+            if ($entry->isLink()) throw new \RuntimeException('Symbolische Links sind nicht erlaubt.');
+            if ($entry->isDir() && !self::validFolder($new . substr($entry->getPathname(), strlen($source)))) throw new \RuntimeException('Ungültiger Zielpfad.');
+        }
+        if (!rename($source, $target)) throw new \RuntimeException('Ordner konnte nicht umbenannt werden.');
+    }
+
+    public function deleteFolder(string $folder): void
+    {
+        if ($folder === '' || !self::validFolder($folder)) throw new \RuntimeException('Ungültiger Ordner.');
+        $path = $this->path($folder);
+        if (!is_dir($path)) throw new \RuntimeException('Ordner fehlt.');
+        foreach (new \FilesystemIterator($path, \FilesystemIterator::SKIP_DOTS) as $entry) throw new \RuntimeException('Der Ordner enthält noch Dateien oder Unterordner.');
+        if (!rmdir($path)) throw new \RuntimeException('Ordner konnte nicht gelöscht werden.');
+    }
+
     public function path(string $name): string
     {
         $parts = explode('/', $name);
